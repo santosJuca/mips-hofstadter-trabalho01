@@ -1,32 +1,26 @@
-# Capturas obrigatórias do MARS
+# Capturas do MARS
 
-Esta pasta deve receber as quatro evidências exigidas no trabalho.
+Capturas da interface do MARS 4.5, obtidas com `hofstadter.asm` em 28/09/2026.
+A montagem usa pseudoinstruções habilitadas e delayed branching desabilitado.
+Os valores dos registradores são mostrados em hexadecimal.
 
-## Arquivos a adicionar
+| Arquivo | Evidência |
+| --- | --- |
+| `codigo-01.png` a `codigo-04.png` | Toda a área de código montada, em quatro vistas sobrepostas. As 115 instruções ocupam os endereços 0x00400000 a 0x004001c8. |
+| `execucao-registradores.png` | Entradas 0, 4, 19 e -1 na mesma execução; saída completa e registradores após o encerramento. |
+| `pilha-female.png` | Pausa em `jal female`, linha 117, durante F(4). Dois quadros ativos: F(4) e F(3). `$sp = 0x7fffefec`. |
+| `pilha-male.png` | Pausa em `jal male`, linha 143, dentro de M(1), chamada por F(1) durante F(4). Cinco quadros ativos; `$sp = 0x7fffefd4`. |
 
-1. `01_codigo_montado.png`
-   - Mostrar o programa montado no MARS.
-   - A área de código deve estar visível de forma legível.
+## Reproduzir as pausas
 
-2. `02_registradores_final.png`
-   - Executar um caso completo.
-   - Mostrar a janela de registradores ao término da execução.
+1. Monte o programa e marque um breakpoint na linha 117 (`jal female`).
+2. Execute e informe 4. Continue com F5 até `$s1 = 4` e `$sp = 0x7fffefec`.
+3. Na área **Data Segment**, selecione **current $sp**. A próxima chamada é F(2);
+   F(3) já salvou n e `$ra` na pilha.
+4. Retire esse breakpoint e marque a linha 143 (`jal male`). Continue com F5.
+   A pausa seguinte está em M(1), prestes a chamar M(0), com `$sp = 0x7fffefd4`.
+5. Para a execução completa, remova os breakpoints, reinicie com **Run > Reset**
+   e informe 0, 4, 19 e -1. Ao final, `$sp` volta a `0x7fffeffc`.
 
-3. `03_pilha_recursao.png`
-   - Pausar a execução durante uma chamada recursiva de `female` ou `male`.
-   - Mostrar a área de memória correspondente à pilha.
-   - O objetivo é evidenciar os valores salvos e o endereço de retorno.
-
-4. `04_execucao_completa.png`
-   - Mostrar uma execução completa no console do MARS.
-   - Recomenda-se usar `n = 4` ou outro valor que deixe a tabela legível.
-
-## Resultado esperado para n = 4
-
-```text
-n       0   1   2   3   4
-F(n)    1   1   2   2   3
-M(n)    0   0   1   2   2
-```
-
-Não substituir estas evidências por imagens artificiais ou recriadas. As capturas devem ser feitas no MARS executando o arquivo entregue.
+Na captura de Male, os cinco quadros ocupam 40 bytes. Cada quadro contém n
+no deslocamento 0 e o endereço de retorno no deslocamento 4.

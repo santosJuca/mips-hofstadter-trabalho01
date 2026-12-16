@@ -1,46 +1,20 @@
 # Trabalho 01 - Hofstadter em Assembly MIPS
 
-Repositório usado para desenvolver o Trabalho 01 da disciplina de Organização e Arquitetura de Processadores.
+Implementação das sequências Female e Male de Hofstadter para a disciplina de
+Organização e Arquitetura de Processadores. O programa lê um inteiro n,
+apresenta as três linhas `n`, `F(n)` e `M(n)` de 0 até n e pede uma nova entrada.
+Um número negativo encerra a execução.
 
-## Objetivo
+Desenvolvedores: Juarez Fernando Goncalves dos Santos, Theo Carvalho Kirsch e Allan Rosa.
 
-Implementar no MARS as sequências Female e Male de Hofstadter usando Assembly MIPS, funções recursivas, macros e pilha.
+## Executar no MARS
 
-O programa:
-- lê um valor inteiro `n`;
-- calcula as sequências Female e Male;
-- mostra os valores de `0` até `n`;
-- repete a execução até que seja digitado um número negativo.
-
-## Arquivos
-
-- `hofstadter.asm`: implementação Assembly MIPS.
-- `algoritmo.md`: algoritmo em alto nível.
-- `trabalho1.c`: implementação auxiliar em C.
-- `capturas/`: evidências exigidas no MARS.
-- `documentacao/relatorio.md`: base da documentação final.
-- `ENTREGA.md`: checklist final antes de compactar e enviar.
-
-## Requisitos principais
-
-- [x] Função principal `main`.
-- [x] Função recursiva `Female`.
-- [x] Função recursiva `Male`.
-- [x] Recursividade mútua entre Female e Male.
-- [x] Pelo menos três macros.
-- [x] Uso da pilha para preservar parâmetro e endereço de retorno.
-- [x] Laço de leitura até entrada negativa.
-- [x] Impressão das sequências de `0` até `n`.
-- [x] Algoritmo em alto nível.
-- [ ] Preencher os nomes reais dos desenvolvedores no `hofstadter.asm`.
-- [ ] Executar e validar o programa no MARS.
-- [ ] Adicionar as quatro capturas obrigatórias na pasta `capturas/`.
-- [ ] Finalizar a documentação em PDF.
-- [ ] Gerar o ZIP final contendo o PDF e o mesmo `.asm` documentado.
-
-## Validação esperada
-
-Para `n = 4`:
+1. Abra `hofstadter.asm` no MARS 4.5.
+2. Em **Settings**, mantenha habilitadas as pseudoinstruções e macros
+   (**Permit extended (pseudo) instructions and formats**) e deixe
+   **Delayed branching** desabilitado.
+3. Monte com **Run > Assemble** (F3) e execute com **Run > Go** (F5).
+4. Informe, por exemplo, `4`. Depois informe outro inteiro ou `-1` para sair.
 
 ```text
 n       0   1   2   3   4
@@ -48,4 +22,50 @@ F(n)    1   1   2   2   3
 M(n)    0   0   1   2   2
 ```
 
-Também é recomendado testar `n = 0`, `1`, `2`, `3`, `10` e `19` antes da entrega.
+O código usa `main`, `female`, `male` e três macros de entrada/saída.
+Cada chamada recursiva não básica reserva 8 bytes para n e `$ra`.
+Os casos-base retornam diretamente. A avaliação é recursiva, sem memoização;
+valores grandes de n podem demorar bastante. A entrada prevista é um inteiro.
+
+## Arquivos
+
+- [hofstadter.asm](hofstadter.asm): programa comentado para o MARS.
+- [trabalho1.c](trabalho1.c): versão em C com a mesma interface para entradas inteiras.
+- [algoritmo.md](algoritmo.md): descrição em português estruturado.
+- [docs/relatorio.md](docs/relatorio.md): explicação da implementação e dos testes.
+- [docs/relatorio.pdf](docs/relatorio.pdf): documentação com código completo e capturas.
+- [capturas/](capturas/README.md): código montado, execução, registradores e pilha.
+- [testes/verificar.py](testes/verificar.py): comparação com a tabela do enunciado.
+- [testes/resultados.txt](testes/resultados.txt): registro dos testes realizados.
+
+## Conferir os resultados
+
+Com Python 3, Java e um compilador C instalados:
+
+```sh
+python3 testes/verificar.py /caminho/Mars4_5.jar
+```
+
+O teste compila o C com avisos tratados como erros, executa o C e o MARS e
+compara as saídas com os valores do PDF para n até 19. Também confere o
+cabeçalho, a repetição das entradas, o encerramento por negativo e o valor
+final de `$sp` no MARS. O JAR do simulador não é distribuído neste repositório.
+
+Para executar apenas o C:
+
+```sh
+cc -std=c11 -Wall -Wextra -Werror trabalho1.c -o /tmp/hofstadter-c
+/tmp/hofstadter-c
+```
+
+## Entrega
+
+O pacote `entrega/hofstadter-trabalho01.zip` reúne o PDF, o Assembly separado,
+o C, o algoritmo, as capturas e os testes. O PDF contém a mesma versão do
+Assembly incluída no pacote. Arquivos `.zip` são ignorados pelo Git;
+para gerar o pacote novamente, execute na raiz do projeto:
+
+```sh
+mkdir -p entrega
+zip -r entrega/hofstadter-trabalho01.zip README.md hofstadter.asm trabalho1.c algoritmo.md docs capturas testes
+```
